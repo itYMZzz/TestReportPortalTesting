@@ -1,0 +1,56 @@
+﻿using Framework.CustomWrappers;
+using Framework.Interfaces;
+using RestSharp;
+
+namespace Framework.APIs.BaseApi
+{
+    public abstract class BaseApiClient : IApiClient
+    {
+        public RestClient Client { get; }
+
+        protected BaseApiClient(string baseUrl)
+        {
+            Client = new RestClient(baseUrl);
+
+        }
+
+        public RestResponse Post(string endpoint, Dictionary<string, string>? queryParams = null)
+        {
+            CustomLogger.Info($"Отправка POST запроса на {endpoint}");
+
+            return ExecuteRequest(FormRequest(endpoint, Method.Post, queryParams));
+        }
+
+        private RestResponse ExecuteRequest(RestRequest request)
+        {
+            CustomLogger.Info($"Выполняем request");
+
+            return Client.Execute(request);
+        }
+
+        private RestRequest FormRequest(
+            string endpoint,
+            Method method,
+            Dictionary<string, string>? queryParams = null)
+        {
+            var request = new RestRequest(endpoint, method);
+
+            if (queryParams != null)
+            {
+                foreach (var param in queryParams)
+                {
+                    request.AddQueryParameter(param.Key, param.Value);
+                }
+            }
+
+            return request;
+        }
+
+        public void Dispose()
+        {
+            CustomLogger.Info("Выключаем Api клиент");
+
+            Client?.Dispose();
+        }
+    }
+}
