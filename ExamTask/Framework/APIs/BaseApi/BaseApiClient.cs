@@ -13,11 +13,15 @@ namespace Framework.APIs.BaseApi
             Client = new RestClient(baseUrl);
         }
 
-        public RestResponse Post(string endpoint, Dictionary<string, string>? queryParams = null)
+        public RestResponse Post(
+            string endpoint, 
+            Dictionary<string, string>? queryParams = null, 
+            Dictionary<string, string>? bodyParams = null,
+            object? jsonBody = null)
         {
             CustomLogger.Info($"Отправка POST запроса на {endpoint}");
 
-            return ExecuteRequest(FormRequest(endpoint, Method.Post, queryParams));
+            return ExecuteRequest(FormRequest(endpoint, Method.Post, queryParams, bodyParams, jsonBody));
         }
 
         private RestResponse ExecuteRequest(RestRequest request)
@@ -25,13 +29,17 @@ namespace Framework.APIs.BaseApi
             CustomLogger.Info($"Выполняем request");
             
             request.AddHeader("Accept", "application/json");
+            request.RequestFormat = DataFormat.Json;
+
             return Client.Execute(request);
         }
 
         private RestRequest FormRequest(
             string endpoint,
             Method method,
-            Dictionary<string, string>? queryParams = null)
+            Dictionary<string, string>? queryParams = null,
+            Dictionary<string, string>? bodyParams = null,
+            object? jsonBody = null)
         {
             var request = new RestRequest(endpoint, method);
 
@@ -41,6 +49,19 @@ namespace Framework.APIs.BaseApi
                 {
                     request.AddQueryParameter(param.Key, param.Value);
                 }
+            }
+
+            if(bodyParams != null)
+            {
+                foreach (var param in bodyParams)
+                {
+                    request.AddParameter(param.Key, param.Value);
+                }
+            }
+
+            if (jsonBody != null)
+            {
+                request.AddJsonBody(jsonBody);
             }
 
             return request;

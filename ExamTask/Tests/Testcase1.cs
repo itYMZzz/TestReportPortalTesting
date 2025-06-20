@@ -7,6 +7,8 @@ using Framework.PageObjects;
 using Framework.PageObjects.Forms;
 using Framework.Utils;
 using OpenQA.Selenium;
+using System.Reflection.PortableExecutable;
+using System.Text;
 using System.Text.Json;
 using Tests.Bases;
 
@@ -18,7 +20,7 @@ namespace Tests
         public void Test1()
         {
             var homePageObject = new HomePageObject();
-            var testsPageObjects = new TestsPageObject();
+            var projectPageObject = new ProjectPageObject();
             var addProjectForm = new AddProjectForm();
 
             var newProjectName = TextManager.RandomString();
@@ -45,11 +47,11 @@ namespace Tests
             var projectId = homePageObject.GetProjectId("Nexage");
             homePageObject.GoToProjectPage("Nexage");
             
-            CustomAsserts.That(testsPageObjects.State.WaitForDisplayed(), "Страница с тестами отображена");
+            CustomAsserts.That(projectPageObject.State.WaitForDisplayed(), "Страница с тестами отображена");
 
-            var jsonList = RPApiExec.GetTestsJson(projectId).Content;
+            var jsonList = RPApiExec.GetTestsJsonByProjectId(projectId).Content;
             List<TestModel> testsApi = JsonSerializer.Deserialize<List<TestModel>>(jsonList);
-            var testsOnPage = testsPageObjects.GetTestsFromTable();
+            var testsOnPage = projectPageObject.GetTestsFromTable();
 
             //Переделать сортировку, чтобы в модель парсился сразу подходящий вариант
             CustomAsserts.That(TestModel.IsSortedDescending(testsOnPage), "Тесты отсортированы по убыванию даты");
@@ -84,29 +86,35 @@ namespace Tests
         public void TestStep4()
         {
             var homePageObject = new HomePageObject();
-            var testsPageObjects = new TestsPageObject();
+            var projectPageObjects = new ProjectPageObject();
             var addProjectForm = new AddProjectForm();
 
             var newProjectName = TextManager.RandomString();
 
-            CustomAsserts.That(homePageObject.State.WaitForDisplayed(), "Главная страница отображена");
+            homePageObject.GoToProjectPage("123"); //Заглушка для тестов. Изменить на сгенерированный новый проект newProjectName
 
-            homePageObject.ClickOnAddProject();
-            CustomAsserts.That(addProjectForm.State.WaitForDisplayed(), "Форма добавления проекта отображена");
-            CustomAsserts.That(!addProjectForm.IsAlertSuccessAppear(), "Оповещения об успехе нет");
+            CustomAsserts.That(projectPageObjects.State.WaitForDisplayed(), "Страница проекта отображена");
 
-            addProjectForm.SetProjectName(newProjectName);
-            addProjectForm.SubmitForm();
-            CustomAsserts.That(addProjectForm.IsAlertSuccessAppear(), "Появилось сообщение об успешном сохранении");
+            var newTest = new TestModel()
+            {
+                Sid = SID,
+                ProjectName = "123", //Здесь тоже будет newProjectName
+                Name = TestContext.CurrentContext.Test.Name,
+                Method = TestContext.CurrentContext.Test.MethodName,
+                Env = Environment.MachineName,
+                Browser = SettingsManager.BrowserName
+            };
 
-            BrowserHandler.PressKey(Keys.Escape);
-            CustomAsserts.That(addProjectForm.State.WaitForNotDisplayed(), "Форма регистрации закрыта");
-
-            BrowserHandler.RefreshPage();
-            //Переделать получение Id и переход на нужный проект
-            var projects = homePageObject.GetProjects();
-            CustomAsserts.That(projects.Any(project => project.ProjectName.Equals(newProjectName, StringComparison.OrdinalIgnoreCase)),
-                "Проект появился на странице");
+            string logFilePath = PathManager.GetFullPath("log.log", ["Log"]);
+            string logContent = File.ReadAllText(logFilePath, Encoding.UTF8);
+            var screenshot = AqualityServices.Browser.Driver.GetScreenshot();
+            byte[] screenshotBytes = screenshot.AsByteArray;
+            RPApiExec.PostTestRecord(newTest,logContent, screenshotBytes);
+            
+            CustomAsserts.That(projectPageObjects.GetTestsFromTable()
+                .Any(pageTest => pageTest.Name.Equals(newTest.Name)), "Проверяем что тест появился на странице без обновления");
         }
+
+        
     }
 }

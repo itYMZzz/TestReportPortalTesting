@@ -1,5 +1,9 @@
-﻿using Framework.Constants;
+﻿using Aquality.Selenium.Browsers;
+using Framework.Constants;
+using Framework.Models;
+using NUnit.Framework.Internal;
 using RestSharp;
+using System.Reflection;
 using static ICSharpCode.SharpZipLib.Zip.FastZip;
 
 namespace Framework.APIs.ReportingPortalApi
@@ -20,7 +24,7 @@ namespace Framework.APIs.ReportingPortalApi
             return response;
         }
 
-        public static RestResponse GetTestsJson(int projectId, RPApiClient? client = null)
+        public static RestResponse GetTestsJsonByProjectId(int projectId, RPApiClient? client = null)
         {
             client ??= new RPApiClient();
 
@@ -30,6 +34,68 @@ namespace Framework.APIs.ReportingPortalApi
             };
 
             var response = client.Post(RPApiEndpoints.GetTestsJsonEndpoint, queryParams);
+
+            return response;
+        }
+
+        public static RestResponse PostTestRecord(TestModel testModel, string logContent, byte[] screenshotBytes, RPApiClient? client = null)
+        {
+            var testResponse = AddTest(testModel, client);
+            testModel.Id = int.Parse(testResponse.Content!);
+
+            AddTestLog(testModel.Id, logContent, isException: false, client);
+            Console.WriteLine(AddTestAttachment(testModel.Id, screenshotBytes, "image/png", client).Content);
+
+            return testResponse;
+        }
+
+        private static RestResponse AddTestLog(int testId, string content, bool isException, RPApiClient? client = null)
+        {
+            client ??= new RPApiClient();
+
+            var body = new Dictionary<string, string?>
+            {
+                { "testId", testId.ToString() },
+                { "content", content },
+                { "isException", isException.ToString() }
+            };
+
+            return client.Post("/test/put/log", bodyParams: body);
+        }
+
+        private static RestResponse AddTestAttachment(int testId, byte[] contentBytes, string contentType, RPApiClient? client = null)
+        {
+            client ??= new RPApiClient();
+
+            var queryParams = new Dictionary<string, string>
+            {
+                { "testId", testId.ToString() }
+            };
+
+            var jsonBody = new
+            {
+                content = Convert.ToBase64String(contentBytes),
+                contentType
+            };
+
+            return client.Post("/test/put/attachment", queryParams: queryParams, jsonBody: jsonBody);
+        }
+
+        private static RestResponse AddTest(TestModel testModel, RPApiClient? client = null)
+        {
+            client ??= new RPApiClient();
+
+            var queryParams = new Dictionary<string?, string?>
+            {
+                { "SID", testModel.Sid },
+                { "projectName", testModel.ProjectName },
+                { "testName", testModel.Name },
+                { "methodName", testModel.Method },
+                { "env", testModel.Env },
+                { "browser", testModel.Browser }
+            };
+
+            var response = client.Post("/test/put", queryParams);
 
             return response;
         }

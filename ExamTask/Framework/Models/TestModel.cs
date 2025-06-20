@@ -4,6 +4,15 @@ namespace Framework.Models
 {
     public record TestModel
     {
+        [JsonPropertyName("id")]
+        public int Id { get; set; }
+
+        [JsonPropertyName("sid")]
+        public string Sid { get; set; }
+
+        [JsonPropertyName("projectName")]
+        public string ProjectName { get; set; }
+
         [JsonPropertyName("duration")]
         public string Duration { get; set; }
 
@@ -13,9 +22,15 @@ namespace Framework.Models
         [JsonPropertyName("name")]
         public string Name { get; set; }
 
+        [JsonPropertyName("env")]
+        public string Env { get; set; }
+
         [JsonPropertyName("startTime")]
         public string? StartTime { get; set; }
 
+        [JsonPropertyName("browser")]
+        public string Browser { get; set; }
+        
         [JsonPropertyName("endTime")]
         public string EndTime { get; set; }
 

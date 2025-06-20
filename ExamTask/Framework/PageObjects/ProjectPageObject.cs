@@ -5,12 +5,12 @@ using OpenQA.Selenium;
 
 namespace Framework.PageObjects
 {
-    public class TestsPageObject : Form
+    public class ProjectPageObject : Form
     {
-        //Переделать доступ к переменной из ТК
-        public TestsPageObject() : base(
-            By.XPath(@"//*[@class = 'breadcrumb']//*[contains(text(), 'Nexage')]"), 
-            "Tests page") { }
+        
+        public ProjectPageObject() : base(
+            By.XPath("//*[@data-target = '#addTest']"), 
+            "Project page") { }
 
         public List<TestModel> GetTestsFromTable()
         {

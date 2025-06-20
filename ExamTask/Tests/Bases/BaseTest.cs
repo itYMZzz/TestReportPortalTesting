@@ -1,11 +1,13 @@
 ﻿using Framework.APIs.ReportingPortalApi;
 using Framework.Browser;
+using Framework.Utils;
 
 namespace Tests.Bases
 {
     public class BaseTest
     {
         protected RPApiClient ApiClient;
+        protected string SID;
 
         [SetUp]
         public void Setup()
@@ -21,6 +23,8 @@ namespace Tests.Bases
             BrowserHandler.GoToUrl(authUrl);
 
             ApiClient = new();
+            SID = DateTime.UtcNow.Ticks.ToString();
+
         }
 
         [TearDown]
