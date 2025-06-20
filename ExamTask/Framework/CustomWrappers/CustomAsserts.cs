@@ -1,5 +1,6 @@
 ﻿using Aquality.Selenium.Browsers;
 using NUnit.Framework;
+using System.Text;
 
 namespace Framework.CustomWrappers
 {

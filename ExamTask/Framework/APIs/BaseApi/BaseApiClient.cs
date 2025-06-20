@@ -11,7 +11,6 @@ namespace Framework.APIs.BaseApi
         protected BaseApiClient(string baseUrl)
         {
             Client = new RestClient(baseUrl);
-
         }
 
         public RestResponse Post(string endpoint, Dictionary<string, string>? queryParams = null)
@@ -24,7 +23,8 @@ namespace Framework.APIs.BaseApi
         private RestResponse ExecuteRequest(RestRequest request)
         {
             CustomLogger.Info($"Выполняем request");
-
+            
+            request.AddHeader("Accept", "application/json");
             return Client.Execute(request);
         }
 

@@ -27,7 +27,7 @@ namespace Tests.Bases
         public void Teardown()
         {
             ApiClient.Dispose();
-            //BrowserHandler.Quit();
+            BrowserHandler.Quit();
         }
     }
 }

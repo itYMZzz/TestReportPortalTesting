@@ -28,5 +28,18 @@ namespace Framework.Browser
         {
             AqualityServices.Browser.Refresh();
         }
+
+        public static void GoToPreviousPage()
+        {
+            AqualityServices.Browser.GoBack();
+        }
+
+        public static void PressKey(string key)
+        {
+            var driver = AqualityServices.Browser.Driver;
+            var activeElement = driver.SwitchTo().ActiveElement();
+            
+            activeElement.SendKeys(key);
+        }
     }
 }

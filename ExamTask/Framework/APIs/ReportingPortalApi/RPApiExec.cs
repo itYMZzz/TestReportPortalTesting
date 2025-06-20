@@ -19,5 +19,19 @@ namespace Framework.APIs.ReportingPortalApi
 
             return response;
         }
+
+        public static RestResponse GetTestsJson(int projectId, RPApiClient? client = null)
+        {
+            client ??= new RPApiClient();
+
+            var queryParams = new Dictionary<string?, string?>
+            {
+                { "projectId", projectId.ToString() }
+            };
+
+            var response = client.Post(RPApiEndpoints.GetTestsJsonEndpoint, queryParams);
+
+            return response;
+        }
     }
 }
