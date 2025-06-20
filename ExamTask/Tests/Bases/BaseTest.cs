@@ -7,11 +7,18 @@ namespace Tests.Bases
     public class BaseTest
     {
         protected RPApiClient ApiClient;
-        protected string SID;
+        protected string Sid;
+        protected string StartTime;
 
         [SetUp]
         public void Setup()
         {
+            //Переделать путь и очистку вынести отдельно в логгер как настрйоку
+            //var logPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Log", "log.log");
+            //if (File.Exists(logPath))
+            //{
+            //    File.Delete(logPath);
+            //}
             //Убрать username и password в переменные окружения, реализовать сборку ссылки отдельным методом
             string username = Environment.GetEnvironmentVariable("RP_LOGIN");
             string password = Environment.GetEnvironmentVariable("RP_PASSWORD");
@@ -23,7 +30,8 @@ namespace Tests.Bases
             BrowserHandler.GoToUrl(authUrl);
 
             ApiClient = new();
-            SID = DateTime.UtcNow.Ticks.ToString();
+            StartTime = DateTime.Now.ToString();
+            Sid = DateTime.Now.Ticks.ToString();
 
         }
 

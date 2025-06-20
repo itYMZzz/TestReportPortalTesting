@@ -22,6 +22,7 @@ namespace Tests
             var homePageObject = new HomePageObject();
             var projectPageObject = new ProjectPageObject();
             var addProjectForm = new AddProjectForm();
+            var testInfoPageObject = new TestInfoPageObject();
 
             var newProjectName = TextManager.RandomString();
 
@@ -88,31 +89,53 @@ namespace Tests
             var homePageObject = new HomePageObject();
             var projectPageObjects = new ProjectPageObject();
             var addProjectForm = new AddProjectForm();
+            var testInfoPageObject = new TestInfoPageObject();
 
             var newProjectName = TextManager.RandomString();
 
-            homePageObject.GoToProjectPage("123"); //Заглушка для тестов. Изменить на сгенерированный новый проект newProjectName
+            homePageObject.GoToProjectPage("7"); //Заглушка для тестов. Изменить на сгенерированный новый проект newProjectName
 
             CustomAsserts.That(projectPageObjects.State.WaitForDisplayed(), "Страница проекта отображена");
 
             var newTest = new TestModel()
             {
-                Sid = SID,
-                ProjectName = "123", //Здесь тоже будет newProjectName
-                Name = TestContext.CurrentContext.Test.Name,
+                Sid = Sid,
+                ProjectName = "7", //Здесь тоже будет newProjectName
+                StartTime = StartTime,
+                Name = TestContext.CurrentContext.Test.FullName,
                 Method = TestContext.CurrentContext.Test.MethodName,
                 Env = Environment.MachineName,
                 Browser = SettingsManager.BrowserName
             };
+            //Убрать
+            string baseDir = AppDomain.CurrentDomain.BaseDirectory; 
+            string testsFolder = Path.Combine(baseDir, "..", "..", ".."); 
+            testsFolder = Path.GetFullPath(testsFolder);
 
-            string logFilePath = PathManager.GetFullPath("log.log", ["Log"]);
+            string logFilePath = Path.Combine(testsFolder, "Log", "log.log");
             string logContent = File.ReadAllText(logFilePath, Encoding.UTF8);
             var screenshot = AqualityServices.Browser.Driver.GetScreenshot();
             byte[] screenshotBytes = screenshot.AsByteArray;
             RPApiExec.PostTestRecord(newTest,logContent, screenshotBytes);
             
+            
+            
             CustomAsserts.That(projectPageObjects.GetTestsFromTable()
                 .Any(pageTest => pageTest.Name.Equals(newTest.Name)), "Проверяем что тест появился на странице без обновления");
+            
+            //Thread.Sleep(TimeSpan.FromSeconds(2));
+            //BrowserHandler.RefreshPage();
+
+            projectPageObjects.GoToTest(newTest);
+
+            var firstLineA = testInfoPageObject.GetLogs().Split(new[] { "\r\n", "\n", "\r" }, StringSplitOptions.None)[0];
+            var firstLineB = logContent.Split(new[] { "\r\n", "\n", "\r" }, StringSplitOptions.None)[0];
+
+            var prefixA = firstLineA.Substring(0, firstLineA.IndexOf("|INFO"));
+            var prefixB = firstLineB.Substring(0, firstLineB.IndexOf("|INFO"));
+
+            //Переделать везде на ThatEquals где это нужно
+            CustomAsserts.ThatEquals(prefixA, prefixB, "Логи равны");
         }
 
         
