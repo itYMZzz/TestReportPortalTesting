@@ -3,6 +3,7 @@ using Framework.Constants;
 using Framework.Models;
 using NUnit.Framework.Internal;
 using RestSharp;
+using System.Globalization;
 using System.Reflection;
 using static ICSharpCode.SharpZipLib.Zip.FastZip;
 
@@ -38,7 +39,7 @@ namespace Framework.APIs.ReportingPortalApi
             return response;
         }
 
-        public static RestResponse PostTestRecord(TestModel testModel, string logContent, byte[] screenshotBytes, RPApiClient? client = null)
+        public static RestResponse PostTestRecordWithLogAndAttachments(TestModel testModel, string logContent, byte[] screenshotBytes, RPApiClient? client = null)
         {
             var testResponse = AddTest(testModel, client);
             testModel.Id = int.Parse(testResponse.Content!);
@@ -49,7 +50,7 @@ namespace Framework.APIs.ReportingPortalApi
             return testResponse;
         }
 
-        private static RestResponse AddTestLog(int testId, string content, bool isException, RPApiClient? client = null)
+        public static RestResponse AddTestLog(int testId, string content, bool isException, RPApiClient? client = null)
         {
             client ??= new RPApiClient();
 
@@ -63,7 +64,7 @@ namespace Framework.APIs.ReportingPortalApi
             return client.Post("/test/put/log", bodyParams: body);
         }
 
-        private static RestResponse AddTestAttachment(int testId, byte[] contentBytes, string contentType, RPApiClient? client = null)
+        public static RestResponse AddTestAttachment(int testId, byte[] contentBytes, string contentType, RPApiClient? client = null)
         {
             client ??= new RPApiClient();
 
@@ -81,7 +82,7 @@ namespace Framework.APIs.ReportingPortalApi
             return client.Post("/test/put/attachment", queryParams: queryParams, jsonBody: jsonBody);
         }
 
-        private static RestResponse AddTest(TestModel testModel, RPApiClient? client = null)
+        public static RestResponse AddTest(TestModel testModel, RPApiClient? client = null)
         {
             client ??= new RPApiClient();
 
@@ -91,6 +92,7 @@ namespace Framework.APIs.ReportingPortalApi
                 { "projectName", testModel.ProjectName },
                 { "testName", testModel.Name },
                 { "methodName", testModel.Method },
+                { "startTime", testModel.StartTime.ToString("yyyy/MM/dd H:mm:ss", CultureInfo.InvariantCulture) },
                 { "env", testModel.Env },
                 { "browser", testModel.Browser }
             };

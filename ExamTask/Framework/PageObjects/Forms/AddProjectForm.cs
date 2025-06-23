@@ -15,7 +15,7 @@ namespace Framework.PageObjects.Forms
         private readonly ITextBox AlertSuccessTextBox = ElementFactory.GetTextBox(
             By.XPath("//*[contains(@class, 'alert-success')]"), "Alert success");
 
-        public AddProjectForm() : base(By.XPath("//*[@id = 'addProjectForm']"), "Add project form") { }
+        public AddProjectForm() : base(By.XPath("//*[@id = 'projectName']"), "Add project form") { }
 
         public void SetProjectName(string projectName) => ProjectNameInputField.SendKeys(projectName);
         

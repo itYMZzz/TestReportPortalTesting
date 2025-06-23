@@ -27,9 +27,6 @@ namespace Framework.APIs.BaseApi
         private RestResponse ExecuteRequest(RestRequest request)
         {
             CustomLogger.Info($"Выполняем request");
-            
-            request.AddHeader("Accept", "application/json");
-            request.RequestFormat = DataFormat.Json;
 
             return Client.Execute(request);
         }

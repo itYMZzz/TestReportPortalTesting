@@ -43,9 +43,10 @@ namespace Framework.PageObjects
                     Name = elements[0].Text.Trim(),
                     Method = elements[1].Text.Trim(),
                     Status = elements[2].Text.Trim(),
-                    StartTime = elements[3].Text.Trim(),
-                    EndTime = elements[4].Text.Trim(),
-                    Duration = elements[5].Text.Trim()
+                    StartTime = DateTime.Parse(elements[3].Text.Trim()),
+                    EndTime = DateTime.TryParse(elements[4].Text.Trim(), out var d) ? d : null,
+                    Duration = TimeSpan.TryParse(elements[5].Text?.Trim(), out var timeSpan) ? timeSpan : null
+
                 };
 
                 tests.Add(test);
@@ -59,9 +60,9 @@ namespace Framework.PageObjects
         {
             var table = ElementFactory.GetLabel(By.XPath("//*[@class = 'table']"), "Таблица тестов");
             //Сделать кастомный вейт 
-            AqualityServices.ConditionalWait.WaitFor(() =>
-            table.State.IsDisplayed &&
-            table.GetElement().FindElements(By.TagName("tr")).Count > 1);
+            //AqualityServices.ConditionalWait.WaitFor(() =>
+            //table.State.IsDisplayed &&
+            //table.GetElement().FindElements(By.TagName("tr")).Count > 1);
 
             var rows = table.FindChildElements<ILabel>(By.TagName("tr"));
 
@@ -76,7 +77,7 @@ namespace Framework.PageObjects
                 var link = cells[0].FindElement(By.TagName("a"));
                 var testName = link.Text.Trim();
 
-                if (string.Equals(testName, test.Name, StringComparison.OrdinalIgnoreCase))
+                if (string.Equals(testName.Trim(), test.Name.Trim(), StringComparison.OrdinalIgnoreCase))
                 {
                     link.Click();
                     return;

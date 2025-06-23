@@ -14,7 +14,7 @@ namespace Framework.Models
         public string ProjectName { get; set; }
 
         [JsonPropertyName("duration")]
-        public string Duration { get; set; }
+        public TimeSpan? Duration { get; set; }
 
         [JsonPropertyName("method")]
         public string Method { get; set; }
@@ -26,23 +26,23 @@ namespace Framework.Models
         public string Env { get; set; }
 
         [JsonPropertyName("startTime")]
-        public string? StartTime { get; set; }
+        public DateTime StartTime { get; set; }
 
         [JsonPropertyName("browser")]
         public string Browser { get; set; }
         
         [JsonPropertyName("endTime")]
-        public string EndTime { get; set; }
+        public DateTime? EndTime { get; set; }
 
         [JsonPropertyName("status")]
         public string Status { get; set; }
 
-        public static bool IsSortedDescending(List<TestModel> tests)
+        public static bool IsSortedDescendingByStartTime(List<TestModel> tests)
         {
             for (int i = 0; i < tests.Count - 1; i++)
             {
-                DateTime current = DateTime.Parse(tests[i].StartTime);
-                DateTime next = DateTime.Parse(tests[i + 1].StartTime);
+                DateTime current = tests[i].StartTime;
+                DateTime next = tests[i + 1].StartTime;
 
                 if (current < next)
                 {

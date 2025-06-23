@@ -15,12 +15,12 @@ namespace Framework.PageObjects
             "Reporting portal version");
 
         private readonly IButton AddProjectButton = ElementFactory.GetButton(
-            By.XPath("//*[contains(@data-target, '#addProject')]"),
+            By.XPath("//*[contains(@class, 'btn-primary') and contains(text(), 'Add')]"),
             "Add project button");
 
         private const string ProjectsListXPath = "//*[@class = 'list-group']//*";
 
-        public HomePageObject() : base(By.XPath("//*[contains(@data-target, '#addProject')]"), "Home Page") { }
+        public HomePageObject() : base(By.XPath("//*[contains(@class, 'panel-heading') and contains(text(), 'Available projects')]"), "Home Page") { }
 
         public List<ProjectModel>GetProjects()
         {

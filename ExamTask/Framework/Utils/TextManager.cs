@@ -6,7 +6,7 @@ namespace Framework.Utils
     {
         private static Random Random = new Random();
 
-        private const string Chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        private const string Chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890";
 
         public static string RandomString(int length = 10)
         {

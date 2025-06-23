@@ -8,7 +8,7 @@ namespace Tests.Bases
     {
         protected RPApiClient ApiClient;
         protected string Sid;
-        protected string StartTime;
+        protected DateTime StartTime;
 
         [SetUp]
         public void Setup()
@@ -30,7 +30,7 @@ namespace Tests.Bases
             BrowserHandler.GoToUrl(authUrl);
 
             ApiClient = new();
-            StartTime = DateTime.Now.ToString();
+            StartTime = DateTime.Now;
             Sid = DateTime.Now.Ticks.ToString();
 
         }
