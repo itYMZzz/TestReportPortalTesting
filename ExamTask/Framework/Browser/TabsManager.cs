@@ -1,27 +1,11 @@
 ﻿using Aquality.Selenium.Browsers;
-using Framework.CustomWrappers;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Framework.Browser
 {
     public class TabsManager
     {
-        public static void SwitchToLastTab()
-        {
-            CustomLogger.Info("Переключаем на последнюю вкладку");
+        public static void SwitchToLastTab() => AqualityServices.Browser.Tabs().SwitchToLast();
 
-            AqualityServices.Browser.Tabs().SwitchToLast();
-        }
-
-        public static void CloseTab()
-        {
-            CustomLogger.Info("Закрываем текущую вкладку");
-
-            AqualityServices.Browser.Tabs().Close();
-        }
+        public static void CloseTab() => AqualityServices.Browser.Tabs().Close();
     }
 }

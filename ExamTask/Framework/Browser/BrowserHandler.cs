@@ -14,32 +14,12 @@ namespace Framework.Browser
             }
         }
 
-        public static void Quit()
-        {
-            AqualityServices.Browser.Quit();
-        }
+        public static void Quit() => AqualityServices.Browser.Quit();
 
-        public static void SetWindowMaximize()
-        {
-            AqualityServices.Browser.Maximize();
-        }
+        public static void SetWindowMaximize() => AqualityServices.Browser.Maximize();
 
-        public static void RefreshPage()
-        {
-            AqualityServices.Browser.Refresh();
-        }
+        public static void RefreshPage() => AqualityServices.Browser.Refresh();
 
-        public static void GoToPreviousPage()
-        {
-            AqualityServices.Browser.GoBack();
-        }
-
-        public static void PressKey(string key)
-        {
-            var driver = AqualityServices.Browser.Driver;
-            var activeElement = driver.SwitchTo().ActiveElement();
-            
-            activeElement.SendKeys(key);
-        }
+        public static void GoToPreviousPage() => AqualityServices.Browser.GoBack();
     }
 }

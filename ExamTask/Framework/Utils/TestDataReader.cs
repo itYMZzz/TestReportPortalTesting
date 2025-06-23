@@ -8,9 +8,8 @@ namespace Framework.Utils
     {
         private const string DataFolder = "Data";
         private const string TestDataFile = "TestData.json";
-        //private const string UserNameVariable = "YANDEX_LOGIN";
-        //private const string UserPasswordVariable = "YANDEX_PASSWORD";
-        //private const string UserPersonalTokenVariable = "YANDEX_PRESONAL_TOKEN";
+        private const string UserNameVariable = "RP_LOGIN";
+        private const string UserPasswordVariable = "RP_PASSWORD";
 
         private static string TestDataPath = PathManager.GetFullPath(TestDataFile, [DataFolder]);
         private static TestDataModel? CurrentTestData;
@@ -35,18 +34,14 @@ namespace Framework.Utils
                     var jsonContent = File.ReadAllText(TestDataPath);
                     CurrentTestData = JsonSerializer.Deserialize<TestDataModel>(jsonContent, options);
 
-                    //if (string.IsNullOrEmpty(CurrentTestData.UserCredentials.Login))
-                    //{
-                    //    CurrentTestData.UserCredentials.Login = Environment.GetEnvironmentVariable(UserNameVariable);
-                    //}
-                    //if (string.IsNullOrEmpty(CurrentTestData.UserCredentials.Password))
-                    //{
-                    //    CurrentTestData.UserCredentials.Password = Environment.GetEnvironmentVariable(UserPasswordVariable);
-                    //}
-                    //if (string.IsNullOrEmpty(CurrentTestData.UserCredentials.PersonalToken))
-                    //{
-                    //    CurrentTestData.UserCredentials.PersonalToken = Environment.GetEnvironmentVariable(UserPersonalTokenVariable);
-                    //}
+                    if (string.IsNullOrEmpty(CurrentTestData.UserCredentials.Login))
+                    {
+                        CurrentTestData.UserCredentials.Login = Environment.GetEnvironmentVariable(UserNameVariable);
+                    }
+                    if (string.IsNullOrEmpty(CurrentTestData.UserCredentials.Password))
+                    {
+                        CurrentTestData.UserCredentials.Password = Environment.GetEnvironmentVariable(UserPasswordVariable);
+                    }
                 }
 
                 return CurrentTestData;
