@@ -40,26 +40,14 @@ namespace Framework.APIs.BaseApi
         {
             var request = new RestRequest(endpoint, method);
 
-            if (queryParams != null)
-            {
-                foreach (var param in queryParams)
-                {
-                    request.AddQueryParameter(param.Key, param.Value);
-                }
-            }
+            queryParams?.ToList().ForEach(querryParam => request.AddQueryParameter(querryParam.Key, querryParam.Value));
+            bodyParams?.ToList().ForEach(param => request.AddParameter(param.Key, param.Value));
 
-            if(bodyParams != null)
-            {
-                foreach (var param in bodyParams)
-                {
-                    request.AddParameter(param.Key, param.Value);
-                }
-            }
-
-            if (jsonBody != null)
+            if (jsonBody is not null)
             {
                 request.AddJsonBody(jsonBody);
             }
+            CustomLogger.Info("Формируем request");
 
             return request;
         }
