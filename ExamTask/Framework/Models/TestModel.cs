@@ -5,7 +5,7 @@ namespace Framework.Models
     public record TestModel
     {
         [JsonPropertyName("id")]
-        public int Id { get; set; }
+        public string Id { get; set; }
 
         [JsonPropertyName("sid")]
         public string Sid { get; set; }

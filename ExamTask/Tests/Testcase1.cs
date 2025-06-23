@@ -32,7 +32,7 @@ namespace Tests
 
             CustomAsserts.That(homePageObject.State.WaitForDisplayed(), "Главная страница отображена");
 
-            var token = RPApiExec.GetToken().Content.ToString();
+            var token = RPApiExec.GetToken(TestDataReader.LoadTestData().Variant).Content.ToString();
      
             //Убрать в менеджер кукисов
             var cookie = new Cookie(
@@ -135,23 +135,7 @@ namespace Tests
 
             actualTest.Sid = Sid;
             actualTest.Id = newTest.Id;
-            //Assert.Multiple(() =>
-            //{
-            //    Assert.AreEqual(newTest.Id, actualTest.Id, "Id mismatch");
-            //    Assert.AreEqual(newTest.Sid, actualTest.Sid, "Sid mismatch");
-            //    Assert.AreEqual(newTest.ProjectName, actualTest.ProjectName, "ProjectName mismatch");
-            //    Assert.AreEqual(newTest.Duration, actualTest.Duration, "Duration mismatch");
-            //    Assert.AreEqual(newTest.Method, actualTest.Method, "Method mismatch");
-            //    Assert.AreEqual(newTest.Name, actualTest.Name, "Name mismatch");
-            //    Assert.AreEqual(newTest.Env, actualTest.Env, "Env mismatch");
-            //    Assert.AreEqual(newTest.Browser, actualTest.Browser, "Browser mismatch");
-            //    Assert.AreEqual(newTest.Status, actualTest.Status, "Status mismatch");
 
-            //    // Для StartTime и EndTime — сравнение через Ticks для точности:
-            //    Assert.AreEqual(newTest.StartTime.Ticks, actualTest.StartTime.Ticks, "StartTime mismatch (Ticks)");
-            //    Assert.AreEqual(newTest.StartTime.Kind, actualTest.StartTime.Kind, "StartTime Kind mismatch");
-            //});
-            
             CustomAsserts.ThatEquals(actualTest, newTest, "Проверяем что модели тестов равны");
 
             using var screenshotStream = new SKMemoryStream(screenshotBytes);
@@ -183,7 +167,7 @@ namespace Tests
 
             CustomAsserts.That(homePageObject.State.WaitForDisplayed(), "Главная страница отображена");
 
-            var token = RPApiExec.GetToken().Content.ToString();
+            var token = RPApiExec.GetToken(TestDataReader.LoadTestData().Variant).Content.ToString();
 
             //Убрать в менеджер кукисов
             var cookie = new Cookie(

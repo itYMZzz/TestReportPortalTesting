@@ -28,6 +28,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Update="Data\TestData.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="Log\log.log">
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </None>
@@ -37,6 +40,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="Data\" />
     <Folder Include="Log\" />
   </ItemGroup>
 

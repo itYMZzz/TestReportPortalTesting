@@ -59,10 +59,10 @@ namespace Framework.PageObjects
             }
         }
 
-        public int GetProjectId(string name)
+        public string GetProjectId(string name)
         {
             var projectsList = GetElementList<ILabel>(ProjectsListXPath);
-            int projectId = 0;
+            string projectId = null;
             foreach (var project in projectsList)
             {
                 if (project.GetText().Equals(name, StringComparison.OrdinalIgnoreCase))
@@ -72,7 +72,7 @@ namespace Framework.PageObjects
                     var match = Regex.Match(href, @"projectId=(\d+)");
                     if (match.Success)
                     {
-                        projectId = int.Parse(match.Groups[1].Value);
+                        projectId = match.Groups[1].Value;
                         return projectId;
                     }
                 }

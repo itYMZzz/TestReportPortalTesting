@@ -10,6 +10,8 @@ namespace Framework.APIs.BaseApi
 
         protected BaseApiClient(string baseUrl)
         {
+            CustomLogger.Info($"Создаем REST client на {baseUrl}");
+
             Client = new RestClient(baseUrl);
         }
 
