@@ -5,7 +5,7 @@ using System.Globalization;
 
 namespace Framework.APIs.ReportingPortalApi
 {
-    public class RPApiExec
+    public static class RPApiExec
     {
         public static RestResponse GetToken(string variant, RPApiClient? client = null)
         {

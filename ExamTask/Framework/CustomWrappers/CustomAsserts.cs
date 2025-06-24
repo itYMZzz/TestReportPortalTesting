@@ -1,11 +1,9 @@
 ﻿using Aquality.Selenium.Browsers;
 using NUnit.Framework;
-using NUnit.Framework.Constraints;
-using System.Text;
 
 namespace Framework.CustomWrappers
 {
-    public class CustomAsserts
+    public static class CustomAsserts
     {
         public static void That(bool actual, string? message)
         {

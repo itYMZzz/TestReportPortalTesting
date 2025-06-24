@@ -8,45 +8,48 @@ namespace Framework.PageObjects
 {
     public class ProjectPageObject : Form
     {
+        public const string TableDataTag = "td";
+        public const string TableRowTag = "tr";
+        public const string LinkTag = "a";
+
         private readonly ILabel NoTestYetAlert = ElementFactory.GetLabel(
             By.XPath("//*[contains(@class, 'sr-only')]"), "No test yet alert");
 
+        private const string TableXPathLocator = "//*[@class = 'table']";
+
         public ProjectPageObject() : base(
             By.XPath("//*[@data-target = '#addTest']"),
-            "Project page")
-        { }
+            "Project page") { }
 
-        public List<TestModel> GetTestsFromTable()
+        public List<TestModel> GetTestsFromTable(int expectedColumns = 6)
         {
             NoTestYetAlert.State.WaitForNotDisplayed();
 
             var tests = new List<TestModel>();
-
-            var table = ElementFactory.GetLabel(By.XPath("//*[@class = 'table']"), "Таблица тестов");
-            //Сделать кастомный вейт
+            var table = ElementFactory.GetLabel(By.XPath(TableXPathLocator), "Таблица тестов");
+            
             AqualityServices.ConditionalWait.WaitFor(() =>
                 table.State.IsDisplayed &&
-                table.GetElement().FindElements(By.TagName("tr")).Count > 1);
+                table.GetElement().FindElements(By.TagName(TableRowTag)).Count > 1);
 
-            var rows = table.FindChildElements<ILabel>(By.TagName("tr"));
+            var rows = table.FindChildElements<ILabel>(By.TagName(TableRowTag));
 
-            for (int i = 1; i < rows.Count; i++) 
+            DateTime? ParseDateTime(string text) => DateTime.TryParse(text.Trim(), out var dateTime) ? dateTime : null;
+
+            TimeSpan? ParseTimeSpan(string text) => TimeSpan.TryParse(text?.Trim(), out var timeSpan) ? timeSpan : null;
+
+            for (int i = 1; i < rows.Count; i++)
             {
-                var rowElement = rows[i].GetElement();
-                var elements = rowElement.FindElements(By.TagName("td"));
-
-                if (elements.Count < 6)
-                    continue;
-
+                var cells = rows[i].GetElement().FindElements(By.TagName(TableDataTag));
+              
                 var test = new TestModel
                 {
-                    Name = elements[0].Text.Trim(),
-                    Method = elements[1].Text.Trim(),
-                    Status = elements[2].Text.Trim(),
-                    StartTime = DateTime.Parse(elements[3].Text.Trim()),
-                    EndTime = DateTime.TryParse(elements[4].Text.Trim(), out var d) ? d : null,
-                    Duration = TimeSpan.TryParse(elements[5].Text?.Trim(), out var timeSpan) ? timeSpan : null
-
+                    Name = cells[0].Text.Trim(),
+                    Method = cells[1].Text.Trim(),
+                    Status = cells[2].Text.Trim(),
+                    StartTime = DateTime.Parse(cells[3].Text.Trim()),
+                    EndTime = ParseDateTime(cells[4].Text),
+                    Duration = ParseTimeSpan(cells[5].Text)
                 };
 
                 tests.Add(test);
@@ -55,29 +58,20 @@ namespace Framework.PageObjects
             return tests;
         }
 
-
         public void GoToTest(TestModel test)
         {
-            var table = ElementFactory.GetLabel(By.XPath("//*[@class = 'table']"), "Таблица тестов");
-            //Сделать кастомный вейт 
-            //AqualityServices.ConditionalWait.WaitFor(() =>
-            //table.State.IsDisplayed &&
-            //table.GetElement().FindElements(By.TagName("tr")).Count > 1);
+            var table = ElementFactory.GetLabel(By.XPath(TableXPathLocator), "Таблица тестов");
 
-            var rows = table.FindChildElements<ILabel>(By.TagName("tr"));
+            var rows = table.FindChildElements<ILabel>(By.TagName(TableRowTag));
 
             for (int i = 1; i < rows.Count; i++)
             {
                 var rowElement = rows[i].GetElement();
-                var cells = rowElement.FindElements(By.TagName("td"));
-
-                if (cells.Count == 0)
-                    continue;
-
-                var link = cells[0].FindElement(By.TagName("a"));
+                var cells = rowElement.FindElements(By.TagName(TableDataTag));
+                var link = cells[0].FindElement(By.TagName(LinkTag));
                 var testName = link.Text.Trim();
 
-                if (string.Equals(testName.Trim(), test.Name.Trim(), StringComparison.OrdinalIgnoreCase))
+                if (string.Equals(testName, test.Name, StringComparison.OrdinalIgnoreCase))
                 {
                     link.Click();
                     return;

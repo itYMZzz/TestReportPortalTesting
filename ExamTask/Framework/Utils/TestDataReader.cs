@@ -4,7 +4,7 @@ using System.Text.Json;
 
 namespace Framework.Utils
 {
-    public class TestDataReader
+    public static class TestDataReader
     {
         private const string DataFolder = "Data";
         private const string TestDataFile = "TestData.json";

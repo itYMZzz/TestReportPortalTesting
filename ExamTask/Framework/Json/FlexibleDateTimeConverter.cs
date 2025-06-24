@@ -1,16 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Globalization;
-using System.Linq;
-using System.Text;
+﻿using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Framework.CustomWrappers
+namespace Framework.Json
 {
     public class FlexibleDateTimeConverter : JsonConverter<DateTime>
     {
-        private readonly string[] formats = new[]
+        private const string CurrentFormat = "yyyy-MM-ddTHH:mm:ss";
+        private readonly string[] Formats =
         {
             "dd.MM.yyyy HH:mm:ss",
             "yyyy/MM/dd HH:mm:ss",
@@ -28,7 +25,7 @@ namespace Framework.CustomWrappers
                 raw = raw.Substring(0, dotIndex);
             }
 
-            if (DateTime.TryParseExact(raw, formats, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime result))
+            if (DateTime.TryParseExact(raw, Formats, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime result))
                 return result;
 
             throw new JsonException($"Невозможно спарсить строку: {raw}");
@@ -36,7 +33,7 @@ namespace Framework.CustomWrappers
 
         public override void Write(Utf8JsonWriter writer, DateTime value, JsonSerializerOptions options)
         {
-            writer.WriteStringValue(value.ToString("yyyy-MM-ddTHH:mm:ss"));
+            writer.WriteStringValue(value.ToString(CurrentFormat));
         }
     }
 }

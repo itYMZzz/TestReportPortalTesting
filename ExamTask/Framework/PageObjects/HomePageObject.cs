@@ -1,8 +1,6 @@
-﻿using Aquality.Selenium.Core.Elements;
-using Aquality.Selenium.Elements.Interfaces;
+﻿using Aquality.Selenium.Elements.Interfaces;
 using Aquality.Selenium.Forms;
 using Framework.Models;
-using Framework.Utils;
 using OpenQA.Selenium;
 using System.Text.RegularExpressions;
 
@@ -19,6 +17,7 @@ namespace Framework.PageObjects
             "Add project button");
 
         private const string ProjectsListXPath = "//*[@class = 'list-group']//*";
+        private const string LinkAttributeName = "href";
 
         public HomePageObject() : base(By.XPath("//*[contains(@class, 'panel-heading') and contains(text(), 'Available projects')]"), "Home Page") { }
 
@@ -35,14 +34,19 @@ namespace Framework.PageObjects
             return projects;
         }
 
-        public void ClickOnAddProject()
-        {
-            AddProjectButton.Click();
-        }
+        public void ClickOnAddProject() => AddProjectButton.Click();
 
         public string GetVariantNum()
         {
-            return TextManager.ExtractVersionNumber(RPVersionText.Text);
+
+            if (string.IsNullOrWhiteSpace(RPVersionText.Text))
+            {
+                return null;
+            }
+
+            var match = Regex.Match(RPVersionText.Text, @"(?i)version:\s*(\d+)");
+
+            return match.Success ? match.Groups[1].Value : null;
         }
 
         public void GoToProjectPage(string name)
@@ -62,12 +66,13 @@ namespace Framework.PageObjects
         public string GetProjectId(string name)
         {
             var projectsList = GetElementList<ILabel>(ProjectsListXPath);
-            string projectId = null;
+            string? projectId = null;
+
             foreach (var project in projectsList)
             {
                 if (project.GetText().Equals(name, StringComparison.OrdinalIgnoreCase))
                 {
-                    string href = project.GetAttribute("href");
+                    string href = project.GetAttribute(LinkAttributeName);
 
                     var match = Regex.Match(href, @"projectId=(\d+)");
                     if (match.Success)

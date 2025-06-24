@@ -9,6 +9,7 @@ namespace Tests.Bases
         protected RPApiClient ApiClient;
         protected string Sid;
         protected DateTime StartTime;
+        protected string AuthUrl;
 
         [SetUp]
         public void Setup()
@@ -17,12 +18,10 @@ namespace Tests.Bases
             Sid = DateTime.Now.Ticks.ToString();
             ApiClient = new();
 
-            var authUrl = AuthUtil.BuildAuthenticatedUrl(
+            AuthUrl = AuthUtil.BuildAuthenticatedUrl(
                 SettingsManager.BaseUrl,
                 TestDataReader.LoadTestData().UserCredentials.Login,
                 TestDataReader.LoadTestData().UserCredentials.Password);
-
-            BrowserHandler.GoToUrl(authUrl);
         }
 
         [TearDown]

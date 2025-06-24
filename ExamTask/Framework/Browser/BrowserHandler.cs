@@ -1,4 +1,5 @@
 ﻿using Aquality.Selenium.Browsers;
+using OpenQA.Selenium;
 
 namespace Framework.Browser
 {
@@ -21,5 +22,7 @@ namespace Framework.Browser
         public static void RefreshPage() => AqualityServices.Browser.Refresh();
 
         public static void GoToPreviousPage() => AqualityServices.Browser.GoBack();
+
+        public static Screenshot GetPageScreenshot () => AqualityServices.Browser.Driver.GetScreenshot();
     }
 }

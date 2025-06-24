@@ -2,7 +2,7 @@
 
 namespace Framework.Browser
 {
-    public class TabsManager
+    public class TabsHandler
     {
         public static void SwitchToLastTab() => AqualityServices.Browser.Tabs().SwitchToLast();
 
