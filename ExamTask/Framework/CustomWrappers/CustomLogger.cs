@@ -4,17 +4,11 @@ namespace Framework.CustomWrappers
 {
     public static class CustomLogger
     {
-        public static void Info(string message)
-        {
-            AqualityServices.Logger.Info(message);
-        }
+        public static void Info(string message) => AqualityServices.Logger.Info(message);
 
-        public static void Error(string message)
-        {
-            AqualityServices.Logger.Error(message);
-        }
+        public static void Error(string message) => AqualityServices.Logger.Error(message);
 
-        public static void LogAndThrow(Exception ex)
+        public static Exception LogAndThrow(Exception ex)
         {
             Error(ex.Message);
             throw ex;

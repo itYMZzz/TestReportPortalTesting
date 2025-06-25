@@ -20,8 +20,7 @@ namespace Framework.Utils
             {
                 if (string.IsNullOrEmpty(TestDataPath))
                 {
-                    CustomLogger.Error($"Путь к тестовым данным {TestDataPath} не найден");
-                    throw new Exception($"Путь к тестовым данным {TestDataPath} не найден");
+                    throw CustomLogger.LogAndThrow(new Exception($"Путь к тестовым данным {TestDataPath} не найден"));
                 }
 
                 if (CurrentTestData == null)
@@ -48,8 +47,7 @@ namespace Framework.Utils
             }
             catch (Exception ex)
             {
-                CustomLogger.Error($"Ошибка : {ex.Message}");
-                throw new Exception($"Ошибка : {ex.Message}");
+                throw CustomLogger.LogAndThrow(new Exception($"Ошибка : {ex.Message}"));
             }
         }
     }

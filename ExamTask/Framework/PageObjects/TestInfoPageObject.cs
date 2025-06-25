@@ -29,8 +29,6 @@ namespace Framework.PageObjects
         private const string EnvRowName = "Environment";
         private const string BrowserRowName = "Browser";
         
-        
-
         public TestInfoPageObject() : base(
             By.XPath("//*[contains(@class, 'panel-heading') and contains(text(), 'Common info')]"), 
             "Test info page") { }
@@ -67,7 +65,7 @@ namespace Framework.PageObjects
 
         public string GetLogImage()
         {
-            var srcValue = LogImage.GetAttribute(RPPageObjectsConstants.ImageSrcAttributeName);
+            var srcValue = LogImage.GetAttribute(WebElementsAttributes.ImageSrcAttributeName);
 
             return ImageManager.GetImageBase64FromSrc(srcValue);
         }

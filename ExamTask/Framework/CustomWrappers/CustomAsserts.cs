@@ -24,13 +24,12 @@ namespace Framework.CustomWrappers
             );
         }
 
-        public static void ThatSubsetOf<T>(IEnumerable<T> actualSubset, IEnumerable<T> expectedSuperset, string? message = null)
+        public static void ThatSubsetOf<T>(IEnumerable<T> actualSubset, IEnumerable<T> expectedSuperset, string message)
         {
-            string assertMessage = message ?? "Проверяем, что коллекция является подмножеством ожидаемой";
             RunAssertion(
                 () => Assert.That(actualSubset, Is.SubsetOf(expectedSuperset)),
                 actualSubset,
-                assertMessage
+                message
             );
         }
 
@@ -45,7 +44,7 @@ namespace Framework.CustomWrappers
             }
             catch (AssertionException ex)
             {
-                CustomLogger.LogAndThrow(new AssertionException($"Проверка провалилась: {message}. Ошибка: {ex.Message}"));
+                throw CustomLogger.LogAndThrow(new AssertionException($"Проверка провалилась: {message}. Ошибка: {ex.Message}"));
             }
         }
     }

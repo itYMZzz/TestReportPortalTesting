@@ -22,7 +22,7 @@ namespace Tests
             var newProjectName = TextManager.RandomString();
             var randomLogString = TextManager.RandomString();
 
-            var token = RPApiExec.GetToken(TestDataReader.GetTestData().Variant, ApiClient);
+            var token = RPApiExec.GetToken(TestDataReader.GetTestData().Variant);
 
             BrowserHandler.GoToUrl(AuthUrl);
 
@@ -38,7 +38,7 @@ namespace Tests
 
             CustomAsserts.That(projectPageObject.State.WaitForDisplayed(), "Страница с тестами отображена");
            
-            var testsApi = RPApiExec.GetTestsByProjectId(projectId, ApiClient);
+            var testsApi = RPApiExec.GetTestsByProjectId(projectId);
             var testsOnPage = projectPageObject.GetTestsFromTable();
 
             Assert.Multiple(() =>
@@ -86,10 +86,10 @@ namespace Tests
                 Browser = SettingsManager.BrowserName
             };
 
-            string logContent = TextManager.RandomString();
+            var logContent = TextManager.RandomString();
             var screenshotBytes = BrowserHandler.GetPageScreenshot().AsByteArray;
 
-            RPApiExec.PostTestRecordWithLogAndAttachments(newTest, logContent, screenshotBytes, TestDataReader.GetTestData().ImageAttachmentContentType, ApiClient);
+            RPApiExec.PostTestRecordWithLogAndAttachments(newTest, logContent, screenshotBytes, TestDataReader.GetTestData().ImageAttachmentContentType);
 
             CustomAsserts.That(projectPageObject.GetTestsFromTable()
                 .Any(pageTest => pageTest.StartTime == newTest.StartTime), "Тест появился на странице без обновления");

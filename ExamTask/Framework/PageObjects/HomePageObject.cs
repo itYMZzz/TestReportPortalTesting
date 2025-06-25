@@ -1,6 +1,7 @@
 ﻿using Aquality.Selenium.Elements.Interfaces;
 using Aquality.Selenium.Forms;
 using Framework.Constants;
+using Framework.CustomWrappers;
 using Framework.Models;
 using OpenQA.Selenium;
 using System.Text.RegularExpressions;
@@ -18,11 +19,15 @@ namespace Framework.PageObjects
             "Add project button");
 
         private const string ProjectsListXPath = "//*[@class ='list-group']//*";
-        
         private const string VersionRegexPattern = @"(?i)version:\s*(\d+)";
         private const string ProjectIdRegexPattern = @"projectId=(\d+)";
 
-        public HomePageObject() : base(By.XPath("//*[contains(@class, 'panel-heading') and contains(text(), 'Available projects')]"), "Home Page") { }
+        private const int ProjectIdGroupIndex = 1;
+        private const int VariantGroupIndex = 1;
+
+        public HomePageObject() : base(
+            By.XPath("//*[contains(@class, 'panel-heading') and contains(text(), 'Available projects')]"), 
+            "Home Page") { }
 
         public List<ProjectModel>GetProjects()
         {
@@ -48,7 +53,7 @@ namespace Framework.PageObjects
 
             var match = Regex.Match(RPVersionText.Text, VersionRegexPattern);
 
-            return match.Success ? match.Groups[1].Value : null;
+            return match.Success ? match.Groups[VariantGroupIndex].Value : null;
         }
 
         public void GoToProjectPage(string name)
@@ -56,32 +61,25 @@ namespace Framework.PageObjects
             var projectsList = GetElementList<ILabel>(ProjectsListXPath);
 
             var searchedProject = projectsList.FirstOrDefault(project => project.GetText().Equals(name, StringComparison.OrdinalIgnoreCase)) ??
-            throw new ArgumentException($"Не найден проект с именем {name}");
+            throw CustomLogger.LogAndThrow(new ArgumentException($"Не найден проект с именем {name}"));
 
             searchedProject.Click();
         }
 
-        public string GetProjectId(string name)
+        public string? GetProjectId(string name)
         {
-            var projectsList = GetElementList<ILabel>(ProjectsListXPath);
-            string? projectId = null;
+            var project = GetElementList<ILabel>(ProjectsListXPath)
+                .FirstOrDefault(project => project.GetText().Equals(name, StringComparison.OrdinalIgnoreCase));
 
-            foreach (var project in projectsList)
+            if (project == null)
             {
-                if (project.GetText().Equals(name, StringComparison.OrdinalIgnoreCase))
-                {
-                    var href = project.GetAttribute(RPPageObjectsConstants.LinkAttributeName);
-
-                    var match = Regex.Match(href, ProjectIdRegexPattern);
-                    if (match.Success)
-                    {
-                        projectId = match.Groups[1].Value;
-                        return projectId;
-                    }
-                }
+                return null;
             }
 
-            return projectId;
+            var href = project.GetAttribute(WebElementsAttributes.LinkAttributeName);
+            var match = Regex.Match(href, ProjectIdRegexPattern);
+
+            return match.Success ? match.Groups[ProjectIdGroupIndex].Value : null;
         }
 
         private List<T> GetElementList<T>(string xpath) where T : IElement

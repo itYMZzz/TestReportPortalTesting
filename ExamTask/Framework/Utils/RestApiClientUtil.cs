@@ -4,11 +4,11 @@ using RestSharp;
 
 namespace Framework.Utils
 {
-    public class RestApiClientUtil
+    public static class RestApiClientUtil
     {
-        private static readonly RestClient Client = new RestClient(SettingsManager.ApiHost);
+        private static RestClient? Client = new RestClient(SettingsManager.ApiHost);
 
-        public RestResponse Post(
+        public static RestResponse Post(
             string endpoint,
             Dictionary<string, string>? queryParams = null,
             Dictionary<string, string>? bodyParams = null,
@@ -19,14 +19,14 @@ namespace Framework.Utils
             return ExecuteRequest(FormRequest(endpoint, Method.Post, queryParams, bodyParams, jsonBody));
         }
 
-        private RestResponse ExecuteRequest(RestRequest request)
+        private static RestResponse ExecuteRequest(RestRequest request)
         {
             CustomLogger.Info("Выполняем request");
 
             return Client.Execute(request);
         }
 
-        private RestRequest FormRequest(
+        private static RestRequest FormRequest(
             string endpoint,
             Method method,
             Dictionary<string, string>? queryParams = null,
@@ -47,7 +47,7 @@ namespace Framework.Utils
             return request;
         }
 
-        public void Dispose()
+        public static void Dispose()
         {
             CustomLogger.Info("Выключаем Api клиент");
 

@@ -27,9 +27,9 @@ namespace Framework.PageObjects
             
             AqualityServices.ConditionalWait.WaitFor(() =>
                 table.State.IsDisplayed &&
-                table.GetElement().FindElements(By.TagName(RPPageObjectsConstants.TableRowTag)).Count > 1);
+                table.GetElement().FindElements(By.TagName(WebElementsTags.TableRowTag)).Count > 1);
 
-            var rows = table.FindChildElements<ILabel>(By.TagName(RPPageObjectsConstants.TableRowTag));
+            var rows = table.FindChildElements<ILabel>(By.TagName(WebElementsTags.TableRowTag));
 
             DateTime? ParseDateTime(string text) => DateTime.TryParse(text.Trim(), out var dateTime) ? dateTime : null;
 
@@ -37,7 +37,7 @@ namespace Framework.PageObjects
 
             for (int i = 1; i < rows.Count; i++)
             {
-                var cells = rows[i].GetElement().FindElements(By.TagName(RPPageObjectsConstants.TableDataTag));
+                var cells = rows[i].GetElement().FindElements(By.TagName(WebElementsTags.TableDataTag));
               
                 var test = new TestModel
                 {
@@ -59,13 +59,13 @@ namespace Framework.PageObjects
         {
             var table = ElementFactory.GetLabel(By.XPath(TableXPathLocator), "Таблица тестов");
 
-            var rows = table.FindChildElements<ILabel>(By.TagName(RPPageObjectsConstants.TableRowTag));
+            var rows = table.FindChildElements<ILabel>(By.TagName(WebElementsTags.TableRowTag));
 
             for (int i = 1; i < rows.Count; i++)
             {
                 var rowElement = rows[i].GetElement();
-                var cells = rowElement.FindElements(By.TagName(RPPageObjectsConstants.TableDataTag));
-                var link = cells[0].FindElement(By.TagName(RPPageObjectsConstants.LinkTag));
+                var cells = rowElement.FindElements(By.TagName(WebElementsTags.TableDataTag));
+                var link = cells[0].FindElement(By.TagName(WebElementsTags.LinkTag));
                 var testName = link.Text.Trim();
 
                 if (string.Equals(testName, test.Name, StringComparison.OrdinalIgnoreCase))

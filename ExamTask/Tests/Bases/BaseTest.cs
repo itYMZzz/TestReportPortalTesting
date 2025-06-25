@@ -1,12 +1,10 @@
-﻿using Framework.APIs.ReportingPortalApi;
-using Framework.Browser;
+﻿using Framework.Browser;
 using Framework.Utils;
 
 namespace Tests.Bases
 {
     public class BaseTest
     {
-        protected RPApiClient ApiClient;
         protected string Sid;
         protected DateTime StartTime;
         protected string AuthUrl;
@@ -16,7 +14,6 @@ namespace Tests.Bases
         {
             StartTime = DateTime.Now;
             Sid = DateTime.Now.Ticks.ToString();
-            ApiClient = new();
 
             AuthUrl = AuthUtil.BuildAuthenticatedUrl(
                 SettingsManager.BaseUrl,
@@ -27,7 +24,7 @@ namespace Tests.Bases
         [TearDown]
         public void Teardown()
         {
-            ApiClient.Dispose();
+            RestApiClientUtil.Dispose();
             BrowserHandler.Quit();
         }
     }
