@@ -19,7 +19,7 @@ namespace Framework.Json
         {
             var raw = reader.GetString();
 
-            int dotIndex = raw.IndexOf('.');
+            var dotIndex = raw.IndexOf('.');
             if (dotIndex > 0)
             {
                 raw = raw.Substring(0, dotIndex);

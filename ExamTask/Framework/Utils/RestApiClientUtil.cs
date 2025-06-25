@@ -1,23 +1,16 @@
-﻿using Framework.CustomWrappers;
-using Framework.Interfaces;
+﻿using Framework.Browser;
+using Framework.CustomWrappers;
 using RestSharp;
 
-namespace Framework.APIs.BaseApi
+namespace Framework.Utils
 {
-    public abstract class BaseApiClient : IApiClient
+    public class RestApiClientUtil
     {
-        public RestClient Client { get; }
-
-        protected BaseApiClient(string baseUrl)
-        {
-            CustomLogger.Info($"Создаем REST client на {baseUrl}");
-
-            Client = new RestClient(baseUrl);
-        }
+        private static readonly RestClient Client = new RestClient(SettingsManager.ApiHost);
 
         public RestResponse Post(
-            string endpoint, 
-            Dictionary<string, string>? queryParams = null, 
+            string endpoint,
+            Dictionary<string, string>? queryParams = null,
             Dictionary<string, string>? bodyParams = null,
             object? jsonBody = null)
         {
@@ -28,7 +21,7 @@ namespace Framework.APIs.BaseApi
 
         private RestResponse ExecuteRequest(RestRequest request)
         {
-            CustomLogger.Info($"Выполняем request");
+            CustomLogger.Info("Выполняем request");
 
             return Client.Execute(request);
         }
@@ -59,6 +52,7 @@ namespace Framework.APIs.BaseApi
             CustomLogger.Info("Выключаем Api клиент");
 
             Client?.Dispose();
+            Client = null;
         }
     }
 }

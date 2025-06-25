@@ -1,5 +1,6 @@
 ﻿using Aquality.Selenium.Elements.Interfaces;
 using Aquality.Selenium.Forms;
+using Framework.Constants;
 using Framework.Models;
 using OpenQA.Selenium;
 using System.Text.RegularExpressions;
@@ -16,8 +17,10 @@ namespace Framework.PageObjects
             By.XPath("//*[contains(@class, 'btn-primary') and contains(text(), 'Add')]"),
             "Add project button");
 
-        private const string ProjectsListXPath = "//*[@class = 'list-group']//*";
-        private const string LinkAttributeName = "href";
+        private const string ProjectsListXPath = "//*[@class ='list-group']//*";
+        
+        private const string VersionRegexPattern = @"(?i)version:\s*(\d+)";
+        private const string ProjectIdRegexPattern = @"projectId=(\d+)";
 
         public HomePageObject() : base(By.XPath("//*[contains(@class, 'panel-heading') and contains(text(), 'Available projects')]"), "Home Page") { }
 
@@ -38,13 +41,12 @@ namespace Framework.PageObjects
 
         public string GetVariantNum()
         {
-
             if (string.IsNullOrWhiteSpace(RPVersionText.Text))
             {
                 return null;
             }
 
-            var match = Regex.Match(RPVersionText.Text, @"(?i)version:\s*(\d+)");
+            var match = Regex.Match(RPVersionText.Text, VersionRegexPattern);
 
             return match.Success ? match.Groups[1].Value : null;
         }
@@ -53,14 +55,10 @@ namespace Framework.PageObjects
         {
             var projectsList = GetElementList<ILabel>(ProjectsListXPath);
 
-            foreach(var project in projectsList)
-            {
-                if(project.GetText().Equals(name, StringComparison.OrdinalIgnoreCase))
-                {
-                    project.Click();
-                    break;
-                }
-            }
+            var searchedProject = projectsList.FirstOrDefault(project => project.GetText().Equals(name, StringComparison.OrdinalIgnoreCase)) ??
+            throw new ArgumentException($"Не найден проект с именем {name}");
+
+            searchedProject.Click();
         }
 
         public string GetProjectId(string name)
@@ -72,9 +70,9 @@ namespace Framework.PageObjects
             {
                 if (project.GetText().Equals(name, StringComparison.OrdinalIgnoreCase))
                 {
-                    string href = project.GetAttribute(LinkAttributeName);
+                    var href = project.GetAttribute(RPPageObjectsConstants.LinkAttributeName);
 
-                    var match = Regex.Match(href, @"projectId=(\d+)");
+                    var match = Regex.Match(href, ProjectIdRegexPattern);
                     if (match.Success)
                     {
                         projectId = match.Groups[1].Value;

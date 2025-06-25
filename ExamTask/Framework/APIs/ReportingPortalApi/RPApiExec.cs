@@ -1,13 +1,14 @@
 ﻿using Framework.Constants;
 using Framework.Models;
-using RestSharp;
+using Framework.Utils;
 using System.Globalization;
+using System.Text.Json;
 
 namespace Framework.APIs.ReportingPortalApi
 {
     public static class RPApiExec
     {
-        public static RestResponse GetToken(string variant, RPApiClient? client = null)
+        public static string GetToken(string variant, RPApiClient? client = null)
         {
             client ??= new RPApiClient();
 
@@ -18,10 +19,10 @@ namespace Framework.APIs.ReportingPortalApi
 
             var response = client.Post(RPApiEndpoints.GetToken, queryParams);
 
-            return response;
+            return response.Content.ToString();
         }
 
-        public static RestResponse GetTestsJsonByProjectId(string projectId, RPApiClient? client = null)
+        public static List<TestModel> GetTestsByProjectId(string projectId, RPApiClient? client = null)
         {
             client ??= new RPApiClient();
 
@@ -32,21 +33,21 @@ namespace Framework.APIs.ReportingPortalApi
 
             var response = client.Post(RPApiEndpoints.GetTestsJson, queryParams);
 
-            return response;
+            return JsonSerializer.Deserialize<List<TestModel>>(response.Content, JsonOptionsFactory.CreateDefaultOptions());
         }
 
-        public static RestResponse PostTestRecordWithLogAndAttachments(TestModel testModel, string logContent, byte[] screenshotBytes, RPApiClient? client = null)
+        public static string PostTestRecordWithLogAndAttachments(TestModel testModel, string logContent, byte[] screenshotBytes, string imageType, RPApiClient? client = null)
         {
             var testResponse = AddTest(testModel, client);
-            testModel.Id = testResponse.Content!;
+            testModel.Id = testResponse;
 
             AddTestLog(testModel.Id, logContent, isException: false, client);
-            AddTestAttachment(testModel.Id, screenshotBytes, RPApiConstants.ImageContentTypeParamName, client);
+            AddTestAttachment(testModel.Id, screenshotBytes, imageType, client);
 
             return testResponse;
         }
 
-        public static RestResponse AddTestLog(string testId, string content, bool isException = false, RPApiClient? client = null)
+        public static string AddTestLog(string testId, string content, bool isException = false, RPApiClient? client = null)
         {
             client ??= new RPApiClient();
 
@@ -57,10 +58,10 @@ namespace Framework.APIs.ReportingPortalApi
                 { RPApiQuerryParamNames.IsExeption, isException.ToString() }
             };
 
-            return client.Post(RPApiEndpoints.AddLog, bodyParams: body);
+            return client.Post(RPApiEndpoints.AddLog, bodyParams: body).Content;
         }
 
-        public static RestResponse AddTestAttachment(string testId, byte[] contentBytes, string contentType, RPApiClient? client = null)
+        public static string AddTestAttachment(string testId, byte[] contentBytes, string contentType, RPApiClient? client = null)
         {
             client ??= new RPApiClient();
 
@@ -75,10 +76,10 @@ namespace Framework.APIs.ReportingPortalApi
                 contentType
             };
 
-            return client.Post(RPApiEndpoints.AddAttachment, queryParams: queryParams, jsonBody: jsonBody);
+            return client.Post(RPApiEndpoints.AddAttachment, queryParams: queryParams, jsonBody: jsonBody).Content;
         }
 
-        public static RestResponse AddTest(TestModel testModel, RPApiClient? client = null)
+        public static string AddTest(TestModel testModel, RPApiClient? client = null)
         {
             client ??= new RPApiClient();
 
@@ -95,7 +96,7 @@ namespace Framework.APIs.ReportingPortalApi
 
             var response = client.Post(RPApiEndpoints.AddTest, queryParams);
 
-            return response;
+            return response.Content;
         }
     }
 }

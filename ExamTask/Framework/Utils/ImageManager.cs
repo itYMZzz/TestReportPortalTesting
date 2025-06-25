@@ -14,7 +14,9 @@ namespace Framework.Utils
                 for (int x = 0; x < img1.Width; x++)
                 {
                     if (img1.GetPixel(x, y) != img2.GetPixel(x, y))
+                    {
                         return false;
+                    }
                 }
             }
             return true;
@@ -24,6 +26,7 @@ namespace Framework.Utils
         {
             using var stream = new SKMemoryStream(bytes);
             var bitmap = SKBitmap.Decode(stream);
+            
             if (bitmap == null)
             {
                 throw new ArgumentException("Не удалось загрузить изображение из массива байт.");
@@ -33,7 +36,8 @@ namespace Framework.Utils
 
         public static SKBitmap LoadBitmapFromBase64(string base64String)
         {
-            byte[] bytes = Convert.FromBase64String(base64String);
+            var bytes = Convert.FromBase64String(base64String);
+
             return LoadBitmapFromBytes(bytes);
         }
     }

@@ -20,8 +20,8 @@ namespace Tests.Bases
 
             AuthUrl = AuthUtil.BuildAuthenticatedUrl(
                 SettingsManager.BaseUrl,
-                TestDataReader.LoadTestData().UserCredentials.Login,
-                TestDataReader.LoadTestData().UserCredentials.Password);
+                TestDataReader.GetTestData().UserCredentials.Login,
+                TestDataReader.GetTestData().UserCredentials.Password);
         }
 
         [TearDown]

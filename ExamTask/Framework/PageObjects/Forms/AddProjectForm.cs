@@ -7,15 +7,15 @@ namespace Framework.PageObjects.Forms
     public class AddProjectForm : Form
     {
         private readonly ILabel ProjectNameInputField = ElementFactory.GetLabel(
-            By.XPath("//*[@id = 'projectName']"), "Project name input field");
+            By.XPath("//*[@id ='projectName']"), "Project name input field");
 
         private readonly IButton SubmitFormButton = ElementFactory.GetButton(
-            By.XPath("//*[@type= 'submit']"), "Submit form button");
+            By.XPath("//*[@type ='submit']"), "Submit form button");
 
         private readonly ITextBox AlertSuccessTextBox = ElementFactory.GetTextBox(
             By.XPath("//*[contains(@class, 'alert-success')]"), "Alert success");
 
-        public AddProjectForm() : base(By.XPath("//*[@id = 'projectName']"), "Add project form") { }
+        public AddProjectForm() : base(By.XPath("//*[@id ='projectName']"), "Add project form") { }
 
         public void SetProjectName(string projectName) => ProjectNameInputField.SendKeys(projectName);
         

@@ -1,6 +1,7 @@
 {
 	"Variant": "2",
 	"TestProjectName": "Nexage",
+	"ImageAttachmentContentType": "image/png",
 	"UserCredentials":
 	{
 		"Login": "",

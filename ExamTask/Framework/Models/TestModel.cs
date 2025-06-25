@@ -1,4 +1,5 @@
-﻿using System.Text.Json.Serialization;
+﻿using Framework.Json;
+using System.Text.Json.Serialization;
 
 namespace Framework.Models
 {
@@ -35,21 +36,7 @@ namespace Framework.Models
         public DateTime? EndTime { get; set; }
 
         [JsonPropertyName("status")]
+        [JsonConverter(typeof(StatusConverter))]
         public string Status { get; set; }
-
-        public static bool IsSortedDescendingByStartTime(List<TestModel> tests)
-        {
-            for (int i = 0; i < tests.Count - 1; i++)
-            {
-                DateTime current = tests[i].StartTime;
-                DateTime next = tests[i + 1].StartTime;
-
-                if (current < next)
-                {
-                    return false;
-                }
-            }
-            return true;
-        }
     }
 }

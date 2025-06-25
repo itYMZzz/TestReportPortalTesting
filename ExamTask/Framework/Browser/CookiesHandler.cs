@@ -6,6 +6,7 @@ namespace Framework.Browser
     public static class CookiesHandler
     {
         private const string TokenParamName = "token";
+
         public static Cookie CreateTokenCookie(string token)
         {
             return new Cookie(TokenParamName, token);

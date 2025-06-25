@@ -23,6 +23,6 @@ namespace Framework.Browser
 
         public static void GoToPreviousPage() => AqualityServices.Browser.GoBack();
 
-        public static Screenshot GetPageScreenshot () => AqualityServices.Browser.Driver.GetScreenshot();
+        public static Screenshot GetPageScreenshot() => AqualityServices.Browser.Driver.GetScreenshot();
     }
 }

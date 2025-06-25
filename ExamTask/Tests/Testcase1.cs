@@ -5,7 +5,6 @@ using Framework.Models;
 using Framework.PageObjects;
 using Framework.PageObjects.Forms;
 using Framework.Utils;
-using System.Text.Json;
 using Tests.Bases;
 
 namespace Tests
@@ -23,7 +22,7 @@ namespace Tests
             var newProjectName = TextManager.RandomString();
             var randomLogString = TextManager.RandomString();
 
-            var token = RPApiExec.GetToken(TestDataReader.LoadTestData().Variant, ApiClient).Content.ToString();
+            var token = RPApiExec.GetToken(TestDataReader.GetTestData().Variant, ApiClient);
 
             BrowserHandler.GoToUrl(AuthUrl);
 
@@ -32,29 +31,22 @@ namespace Tests
             CookiesHandler.AddCookie(CookiesHandler.CreateTokenCookie(token));
             BrowserHandler.RefreshPage();
 
-            CustomAsserts.ThatEquals(homePageObject.GetVariantNum(), TestDataReader.LoadTestData().Variant, "Номер в футере соответствует номеру варианта");
+            CustomAsserts.ThatEquals(homePageObject.GetVariantNum(), TestDataReader.GetTestData().Variant, "Номер в футере соответствует номеру варианта");
 
-            var projectId = homePageObject.GetProjectId(TestDataReader.LoadTestData().TestProjectName);
-            homePageObject.GoToProjectPage(TestDataReader.LoadTestData().TestProjectName);
+            var projectId = homePageObject.GetProjectId(TestDataReader.GetTestData().TestProjectName);
+            homePageObject.GoToProjectPage(TestDataReader.GetTestData().TestProjectName);
 
             CustomAsserts.That(projectPageObject.State.WaitForDisplayed(), "Страница с тестами отображена");
-
-            var jsonList = RPApiExec.GetTestsJsonByProjectId(projectId, ApiClient).Content;
-            List<TestModel> testsApi = JsonSerializer.Deserialize<List<TestModel>>(jsonList, JsonOptionsFactory.CreateDefaultOptions());
+           
+            var testsApi = RPApiExec.GetTestsByProjectId(projectId, ApiClient);
             var testsOnPage = projectPageObject.GetTestsFromTable();
 
             Assert.Multiple(() =>
             {
-                CustomAsserts.That(TestModel.IsSortedDescendingByStartTime(testsOnPage), "Тесты отсортированы по убыванию даты");
-           
-                CustomAsserts.That(testsOnPage.All(testOnPage => testsApi.Any(testApi =>
-                    string.Equals(testOnPage.Name, testApi.Name, StringComparison.OrdinalIgnoreCase))), "Имена тестов соответствуют Api ответу");
+                CustomAsserts.ThatOrderedDescendingBy(testsOnPage, nameof(TestModel.StartTime), "Тесты отсортированы по убыванию даты");
 
-                CustomAsserts.That(testsOnPage.All(testOnPage => testsApi.Any(testApi =>
-                    string.Equals(testOnPage.Method, testApi.Method, StringComparison.OrdinalIgnoreCase))), "Названия методов соответствуют Api ответу");
+                CustomAsserts.ThatSubsetOf(testsOnPage, testsApi, "Тесты на странице есть в API ответе");
 
-                CustomAsserts.That(testsOnPage.All(testOnPage => testsApi.Any(testApi =>
-                    testOnPage.StartTime == testApi.StartTime)), "Время начала соответствует Api ответу");
             });
 
             BrowserHandler.GoToPreviousPage();
@@ -65,7 +57,7 @@ namespace Tests
             TabsHandler.SwitchToLastTab();
 
             CustomAsserts.That(addProjectForm.State.WaitForDisplayed(), "Форма добавления проекта отображена");
-            
+
             addProjectForm.SetProjectName(newProjectName);
             addProjectForm.SubmitForm();
 
@@ -82,7 +74,7 @@ namespace Tests
             homePageObject.GoToProjectPage(newProjectName);
 
             CustomAsserts.That(projectPageObject.State.WaitForDisplayed(), "Страница проекта отображена");
-         
+
             var newTest = new TestModel()
             {
                 Sid = Sid,
@@ -97,8 +89,8 @@ namespace Tests
             string logContent = TextManager.RandomString();
             var screenshotBytes = BrowserHandler.GetPageScreenshot().AsByteArray;
 
-            RPApiExec.PostTestRecordWithLogAndAttachments(newTest, logContent, screenshotBytes, ApiClient);
-            
+            RPApiExec.PostTestRecordWithLogAndAttachments(newTest, logContent, screenshotBytes, TestDataReader.GetTestData().ImageAttachmentContentType, ApiClient);
+
             CustomAsserts.That(projectPageObject.GetTestsFromTable()
                 .Any(pageTest => pageTest.StartTime == newTest.StartTime), "Тест появился на странице без обновления");
 
@@ -107,7 +99,7 @@ namespace Tests
             Assert.Multiple(() =>
             {
                 CustomAsserts.ThatEquals(logContent, testInfoPageObject.GetLogs(), "Логи равны");
-            
+
                 var actualTest = testInfoPageObject.GetTestModelInfo();
                 actualTest.Sid = Sid;
                 actualTest.Id = newTest.Id;
@@ -115,7 +107,7 @@ namespace Tests
                 CustomAsserts.ThatEquals(actualTest, newTest, "Модели тестов равны");
 
                 using var actualImage = ImageManager.LoadBitmapFromBytes(screenshotBytes);
-                var base64Image = testInfoPageObject.GetImageElement();
+                var base64Image = testInfoPageObject.GetLogImage();
                 using var expectedImage = ImageManager.LoadBitmapFromBase64(base64Image);
 
                 CustomAsserts.That(ImageManager.AreImagesEqual(expectedImage, actualImage), "Изображения равны");

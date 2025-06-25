@@ -13,5 +13,11 @@ namespace Framework.CustomWrappers
         {
             AqualityServices.Logger.Error(message);
         }
+
+        public static void LogAndThrow(Exception ex)
+        {
+            Error(ex.Message);
+            throw ex;
+        }
     }
 }

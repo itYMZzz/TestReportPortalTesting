@@ -14,7 +14,7 @@ namespace Framework.Utils
         private static string TestDataPath = PathManager.GetFullPath(TestDataFile, [DataFolder]);
         private static TestDataModel? CurrentTestData;
 
-        public static TestDataModel? LoadTestData()
+        public static TestDataModel GetTestData()
         {
             try
             {
