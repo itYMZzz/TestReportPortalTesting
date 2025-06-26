@@ -13,7 +13,7 @@ namespace Framework.PageObjects.Forms
             By.XPath("//*[@type ='submit']"), "Submit form button");
 
         private readonly ITextBox AlertSuccessTextBox = ElementFactory.GetTextBox(
-            By.XPath("//*[contains(@class, 'alert-success')]"), "Alert success");
+            By.XPath("//*[contains(@class,'alert-success')]"), "Alert success");
 
         public AddProjectForm() : base(By.XPath("//*[@id ='projectName']"), "Add project form") { }
 

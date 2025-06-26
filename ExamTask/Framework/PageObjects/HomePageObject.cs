@@ -11,11 +11,11 @@ namespace Framework.PageObjects
     public class HomePageObject : Form
     {
         private readonly ITextBox RPVersionText = ElementFactory.GetTextBox(
-            By.XPath("//*[contains(@class, 'footer-text')]"),
+            By.XPath("//*[contains(@class,'footer-text')]"),
             "Reporting portal version");
 
         private readonly IButton AddProjectButton = ElementFactory.GetButton(
-            By.XPath("//*[contains(@class, 'btn-primary') and contains(text(), 'Add')]"),
+            By.XPath("//*[contains(@class,'btn-primary') and contains(text(),'Add')]"),
             "Add project button");
 
         private const string ProjectsListXPath = "//*[@class ='list-group']//*";
@@ -26,10 +26,10 @@ namespace Framework.PageObjects
         private const int VariantGroupIndex = 1;
 
         public HomePageObject() : base(
-            By.XPath("//*[contains(@class, 'panel-heading') and contains(text(), 'Available projects')]"), 
+            By.XPath("//*[contains(@class,'panel-heading') and contains(text(),'Available projects')]"), 
             "Home Page") { }
 
-        public List<ProjectModel>GetProjects()
+        public List<ProjectModel> GetProjects()
         {
             var elements = GetElementList<ILabel>(ProjectsListXPath);
 

@@ -10,7 +10,7 @@ namespace Framework.PageObjects
     public class ProjectPageObject : Form
     {
         private readonly ILabel NoTestYetAlert = ElementFactory.GetLabel(
-            By.XPath("//*[contains(@class, 'sr-only')]"), "No test yet alert");
+            By.XPath("//*[contains(@class,'sr-only')]"), "No test yet alert");
 
         private const string TableXPathLocator = "//*[@class ='table']";
 
@@ -18,7 +18,7 @@ namespace Framework.PageObjects
             By.XPath("//*[@data-target ='#addTest']"),
             "Project page") { }
 
-        public List<TestModel> GetTestsFromTable(int expectedColumns = 6)
+        public List<TestModel> GetTestsFromTable()
         {
             NoTestYetAlert.State.WaitForNotDisplayed();
 
@@ -31,10 +31,6 @@ namespace Framework.PageObjects
 
             var rows = table.FindChildElements<ILabel>(By.TagName(WebElementsTags.TableRowTag));
 
-            DateTime? ParseDateTime(string text) => DateTime.TryParse(text.Trim(), out var dateTime) ? dateTime : null;
-
-            TimeSpan? ParseTimeSpan(string text) => TimeSpan.TryParse(text?.Trim(), out var timeSpan) ? timeSpan : null;
-
             for (int i = 1; i < rows.Count; i++)
             {
                 var cells = rows[i].GetElement().FindElements(By.TagName(WebElementsTags.TableDataTag));
@@ -45,8 +41,8 @@ namespace Framework.PageObjects
                     Method = cells[1].Text.Trim(),
                     Status = cells[2].Text.Trim().ToUpperInvariant(),
                     StartTime = DateTime.Parse(cells[3].Text.Trim()),
-                    EndTime = ParseDateTime(cells[4].Text),
-                    Duration = ParseTimeSpan(cells[5].Text)
+                    EndTime = DateTime.TryParse(cells[4].Text.Trim(), out var dateTime) ? dateTime : null,
+                    Duration = TimeSpan.TryParse(cells[5].Text?.Trim(), out var timeSpan) ? timeSpan : null
                 };
 
                 tests.Add(test);

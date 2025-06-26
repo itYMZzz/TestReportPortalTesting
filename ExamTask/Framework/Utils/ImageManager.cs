@@ -34,12 +34,7 @@ namespace Framework.Utils
             using var stream = new SKMemoryStream(bytes);
             var bitmap = SKBitmap.Decode(stream);
             
-            if (bitmap == null)
-            {
-                throw CustomLogger.LogAndThrow(new ArgumentException("Не удалось загрузить изображение из массива байт."));
-            }
-
-            return bitmap;
+            return bitmap ?? throw CustomLogger.LogAndThrow(new ArgumentException("Не удалось загрузить изображение из массива байт."));
         }
 
         public static SKBitmap LoadBitmapFromBase64(string base64String)
